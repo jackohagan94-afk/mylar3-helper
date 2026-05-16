@@ -11,6 +11,7 @@ __pycache__/
 
 # Cloned CBL repo
 CBL-ReadingLists/
+CBL-ReadingLists.bak/
 
 # User config
 lists.json

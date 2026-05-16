@@ -165,6 +165,7 @@ def main():
         url=mylar_cfg["url"],
         username=mylar_cfg.get("username"),
         password=mylar_cfg.get("password"),
+        api_key=mylar_cfg.get("api_key"),
     )
 
     if not args.dry_run:
