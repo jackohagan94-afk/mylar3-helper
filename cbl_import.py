@@ -28,7 +28,7 @@ import time
 from log import log, summary, init_log_file, close_log
 from mylar3 import Mylar3Client
 from cbl_parser import find_cbl_files, parse_cbl_preview
-from persist import has_imported, record_import, load as load_persist
+from persist import has_imported, record_import, is_content_duplicate, load as load_persist
 from ratelimit import TokenBucket
 
 VERSION = "1.0.0"
@@ -135,13 +135,24 @@ def main():
     cbl_files = find_cbl_files(cbl_dir)
     log("SCAN", 0, 0, "CBL Files", "found", f"{len(cbl_files)} .cbl files in {cbl_dir}")
 
-    # Filter out already-imported
-    existing = load_persist()
+    # Filter out already-imported (by name and content hash)
     before = len(cbl_files)
-    cbl_files = [f for f in cbl_files if not has_imported(f["name"])]
+    filtered = []
+    content_skipped = 0
+    for f in cbl_files:
+        if has_imported(f["name"]):
+            continue
+        is_dup, orig_name = is_content_duplicate(f["path"])
+        if is_dup:
+            content_skipped += 1
+            log("DEDUP", 0, 0, f["name"], f["publisher"],
+                f"content matches already-imported '{orig_name}', skipping")
+            continue
+        filtered.append(f)
+    cbl_files = filtered
     skipped = before - len(cbl_files)
     if skipped:
-        log("RESUME", 0, 0, "Resume", "skip", f"{skipped} already imported")
+        log("RESUME", 0, 0, "Resume", "skip", f"{skipped} already imported ({content_skipped} by content hash)")
 
     if not cbl_files:
         log("SYS", 0, 0, "Pipeline", "done", "nothing to import")
