@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mylar3 CBL Import Config",
+  "type": "object",
+  "properties": {
+    "mylar3": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Base URL of the Mylar3 instance (e.g. http://localhost:8090)"
+        },
+        "username": {
+          "type": "string",
+          "description": "Mylar3 web UI username (leave empty for no auth)"
+        },
+        "password": {
+          "type": "string",
+          "description": "Mylar3 web UI password"
+        }
+      },
+      "required": ["url"],
+      "additionalProperties": false
+    },
+    "cbl_repo": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Git URL of the CBL reading lists repository"
+        },
+        "branch": {
+          "type": "string",
+          "default": "main",
+          "description": "Branch to clone"
+        },
+        "local_dir": {
+          "type": "string",
+          "default": "CBL-ReadingLists",
+          "description": "Local directory for the cloned repo"
+        }
+      },
+      "required": ["url"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["mylar3", "cbl_repo"],
+  "additionalProperties": false
+}

@@ -1,0 +1,12 @@
+{
+  "mylar3": {
+    "url": "http://localhost:8090",
+    "username": "",
+    "password": ""
+  },
+  "cbl_repo": {
+    "url": "https://github.com/DieselTech/CBL-ReadingLists.git",
+    "branch": "main",
+    "local_dir": "CBL-ReadingLists"
+  }
+}

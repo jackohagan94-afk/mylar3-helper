@@ -1,0 +1,20 @@
+# CBL Import .gitignore
+
+# Generated data
+cbl_import.log
+mappings.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Cloned CBL repo
+CBL-ReadingLists/
+
+# User config
+lists.json
+
+# OS junk
+.DS_Store
+Thumbs.db
