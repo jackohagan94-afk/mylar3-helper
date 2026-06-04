@@ -27,7 +27,7 @@ import argparse
 import time
 from log import log, summary, init_log_file, close_log
 from mylar3 import Mylar3Client
-from cbl_parser import find_cbl_files, parse_cbl_preview
+from cbl_parser import find_cbl_files, parse_cbl_preview, clean_cbl_file
 from persist import has_imported, record_import, is_content_duplicate, load as load_persist
 from ratelimit import TokenBucket
 
@@ -46,6 +46,11 @@ def _handle_sigint(sig, frame):
 
 
 signal.signal(signal.SIGINT, _handle_sigint)
+
+
+def _cleanup_temp(clean_path, original_path):
+    if clean_path != original_path and os.path.exists(clean_path):
+        os.unlink(clean_path)
 
 
 def _check_shutdown():
@@ -203,9 +208,12 @@ def main():
 
         bucket.acquire()
 
+        clean_path = clean_cbl_file(path)
+        send_path = clean_path
+
         # Step 1: validate
         try:
-            preview = mylar.check_cbl(path)
+            preview = mylar.check_cbl(send_path)
             status = preview.get("status", "unknown")
             missing_volumes = preview.get("missing_volumes", 0)
             missing_issues = preview.get("missing_issues", 0)
@@ -214,11 +222,12 @@ def main():
         except Exception as e:
             log("IMPORT", i, total, name, publisher, f"preview FAILED: {e}")
             agg["errors"] += 1
+            _cleanup_temp(clean_path, path)
             continue
 
         # Step 2: import
         try:
-            result = mylar.process_cbl(path)
+            result = mylar.process_cbl(send_path)
             status = result.get("status", "unknown")
             if status == "success":
                 log("IMPORT", i, total, name, publisher, "imported successfully")
@@ -230,8 +239,10 @@ def main():
         except Exception as e:
             log("IMPORT", i, total, name, publisher, f"upload FAILED: {e}")
             agg["errors"] += 1
+            _cleanup_temp(clean_path, path)
             continue
 
+        _cleanup_temp(clean_path, path)
         _check_shutdown()
 
     # ── Final ───────────────────────────────────────────────

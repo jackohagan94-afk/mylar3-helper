@@ -13,6 +13,9 @@ __pycache__/
 CBL-ReadingLists/
 CBL-ReadingLists.bak/
 
+# Secrets
+.env
+
 # User config
 lists.json
 

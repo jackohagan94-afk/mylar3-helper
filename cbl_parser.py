@@ -5,6 +5,8 @@ CBL file parser and directory scanner.
 from __future__ import annotations
 import os
 import re
+import tempfile
+import xml.etree.ElementTree as ET
 from typing import List
 
 
@@ -49,3 +51,37 @@ def parse_cbl_preview(file_path: str) -> dict:
             "num_issues": 0,
             "book_count": 0,
         }
+
+
+def clean_cbl_file(file_path: str) -> str:
+    try:
+        tree = ET.parse(file_path)
+        root = tree.getroot()
+    except ET.ParseError:
+        return file_path
+
+    ns = {"xsd": "http://www.w3.org/2001/XMLSchema"}
+    books = root.findall(".//Book")
+    removed = 0
+    for book in books:
+        cv = book.find(".//Database[@Name='cv']")
+        if cv is None:
+            parent = root.find(".//Books")
+            if parent is not None:
+                parent.remove(book)
+                removed += 1
+
+    if removed == 0:
+        return file_path
+
+    fd, tmp = tempfile.mkstemp(suffix=".cbl", prefix="cbl_clean_")
+    try:
+        tree.write(tmp, xml_declaration=True, encoding="utf-8")
+    except Exception:
+        os.close(fd)
+        os.unlink(tmp)
+        return file_path
+
+    os.close(fd)
+    print("     stripped %d entries without ComicVine IDs -> %s" % (removed, tmp))
+    return tmp
